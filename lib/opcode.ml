@@ -83,3 +83,54 @@ let decode opcode =
   | 0xF, x, 5, 5 -> Store_v0_to_reg (U8.of_int x)
   | 0xF, x, 6, 5 -> Load_v0_to_reg (U8.of_int x)
   | _ -> Unhandled opcode
+
+let of_nibbles a x y n =
+  U16.of_int
+    ((a lsl 12)
+    lor ((x land 0xF) lsl 8)
+    lor ((y land 0xF) lsl 4)
+    lor (n land 0xF))
+
+let encode opcode =
+  let int_of = U8.to_int in
+  let with_nnn a nnn =
+    U16.of_int ((a lsl 12) lor (U16.to_int nnn land 0xFFF))
+  in
+  let with_nn a x nn = of_nibbles a (int_of x) (int_of nn lsr 4) (int_of nn) in
+  match opcode with
+  | Clear_screen -> U16.of_int 0x00E0
+  | Return -> U16.of_int 0x00EE
+  | Sys_call nnn -> with_nnn 0 nnn
+  | Jump_nnn nnn -> with_nnn 1 nnn
+  | Call nnn -> with_nnn 2 nnn
+  | Skip_if_eq_reg_nn (x, nn) -> with_nn 3 x nn
+  | Skip_if_ne_reg_nn (x, nn) -> with_nn 4 x nn
+  | Skip_if_eq_reg_reg (x, y) -> of_nibbles 5 (int_of x) (int_of y) 0
+  | Set_reg_nn (x, nn) -> with_nn 6 x nn
+  | Add_reg_nn (x, nn) -> with_nn 7 x nn
+  | Set_reg_reg (x, y) -> of_nibbles 8 (int_of x) (int_of y) 0
+  | Or_reg_reg (x, y) -> of_nibbles 8 (int_of x) (int_of y) 1
+  | And_reg_reg (x, y) -> of_nibbles 8 (int_of x) (int_of y) 2
+  | Xor_reg_reg (x, y) -> of_nibbles 8 (int_of x) (int_of y) 3
+  | Add_reg_reg (x, y) -> of_nibbles 8 (int_of x) (int_of y) 4
+  | Sub_reg_reg (x, y) -> of_nibbles 8 (int_of x) (int_of y) 5
+  | Shift_right_reg x -> of_nibbles 8 (int_of x) 0 6
+  | Reverse_sub_reg_reg (x, y) -> of_nibbles 8 (int_of x) (int_of y) 7
+  | Shift_left_reg x -> of_nibbles 8 (int_of x) 0 0xE
+  | Skip_if_ne_reg_reg (x, y) -> of_nibbles 9 (int_of x) (int_of y) 0
+  | Set_i_nnn nnn -> with_nnn 0xA nnn
+  | Jump_nnn_plus_v0 nnn -> with_nnn 0xB nnn
+  | Rand_reg_nn (x, nn) -> with_nn 0xC x nn
+  | Draw (x, y, n) -> of_nibbles 0xD (int_of x) (int_of y) (int_of n)
+  | Skip_if_key_down_reg x -> of_nibbles 0xE (int_of x) 9 0xE
+  | Skip_if_key_up_reg x -> of_nibbles 0xE (int_of x) 0xA 1
+  | Set_reg_delay_timer x -> of_nibbles 0xF (int_of x) 0 7
+  | Wait_key_reg x -> of_nibbles 0xF (int_of x) 0 0xA
+  | Set_delay_timer_reg x -> of_nibbles 0xF (int_of x) 1 5
+  | Set_sound_timer_reg x -> of_nibbles 0xF (int_of x) 1 8
+  | Add_i_reg x -> of_nibbles 0xF (int_of x) 1 0xE
+  | Set_i_font_reg x -> of_nibbles 0xF (int_of x) 2 9
+  | Store_bcd_reg x -> of_nibbles 0xF (int_of x) 3 3
+  | Store_v0_to_reg x -> of_nibbles 0xF (int_of x) 5 5
+  | Load_v0_to_reg x -> of_nibbles 0xF (int_of x) 6 5
+  | Unhandled code -> code

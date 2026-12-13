@@ -39,3 +39,4 @@ type t =
   | Unhandled of uint16
 
 val decode : uint16 -> t
+val encode : t -> uint16

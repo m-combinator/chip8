@@ -212,6 +212,33 @@ let decode_tests =
     decodes 0xF0FF (Opcode.Unhandled (u16 0xF0FF));
   ]
 
+let encode_tests =
+  let encodes op expected =
+    test (Printf.sprintf "%04X" expected) (fun () ->
+        check_hex "encoded" expected (UInt16.to_int (Opcode.encode op)))
+  in
+  [
+    encodes Opcode.Clear_screen 0x00E0;
+    encodes (Opcode.Jump_nnn (u16 0xABC)) 0x1ABC;
+    encodes (Opcode.Skip_if_eq_reg_nn (u8 0xA, u8 0x42)) 0x3A42;
+    encodes (Opcode.Draw (u8 1, u8 2, u8 5)) 0xD125;
+    encodes (Opcode.Load_v0_to_reg (u8 7)) 0xF765;
+    test "encode (decode c) = c for every code" (fun () ->
+        for code = 0 to 0xFFFF do
+          (* decode ignores Vy in 8XY6 and 8XYE, so encode writes it as 0. *)
+          let expected =
+            match Opcode.decode (u16 code) with
+            | Opcode.Shift_right_reg _ | Opcode.Shift_left_reg _ ->
+                code land 0xFF0F
+            | _ -> code
+          in
+          check_hex
+            (Printf.sprintf "%04X" code)
+            expected
+            (UInt16.to_int (Opcode.encode (Opcode.decode (u16 code))))
+        done);
+  ]
+
 let fetch_tests =
   let state, fetched = Cpu.fetch (poke 0x200 [ 0x12; 0x34 ] initial) in
   [
@@ -439,6 +466,7 @@ let () =
       ("Display", display_tests);
       ("State", state_tests);
       ("Opcode.decode", decode_tests);
+      ("Opcode.encode", encode_tests);
       ("Cpu.fetch", fetch_tests);
       ("Arithmetic and flags", arithmetic_tests);
       ("Control flow", control_flow_tests);
