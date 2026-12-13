@@ -1,0 +1,8 @@
+; Extra warnings for every directory (bin, lib, test) in the dev profile:
+; 26/27 unused variables, 32 unused value, 33 unused open, 35 unused for-index.
+; dune already passes -warn-error +a, so these fail the build.
+
+(env
+ (dev
+  (flags
+   (:standard -w +26+27+32+33+35))))

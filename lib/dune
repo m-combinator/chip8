@@ -1,0 +1,5 @@
+; The pure emulator core: no graphics, files or keyboard. Only bin/ touches raylib.
+
+(library
+ (name chip8)
+ (libraries integers))
