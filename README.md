@@ -13,7 +13,7 @@ following the ball automatically.*
 
 The aim of this project is educational/experimental to help me learn OCaml better 
 and to see what a (mostly) purely functional emulator might look like. This was mostly 
-coded by hand with Claude only helping out on the graphics, sound, and unit tests. 
+coded by hand with Claude only helping out on the graphics, sound, unit tests, and most of this README file. 
 
 ## Running
 
