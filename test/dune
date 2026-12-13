@@ -1,0 +1,5 @@
+(test
+ (name test_chip8)
+ (libraries chip8 integers alcotest)
+ ; the whole-ROM test reads this file (path relative to _build/default/test)
+ (deps ../roms/ibm_logo.ch8))

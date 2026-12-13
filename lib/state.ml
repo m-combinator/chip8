@@ -1,0 +1,121 @@
+open Unsigned
+open Uint
+
+type t = {
+  ram : Ram.t;
+  stack : uint16 Stack.t;
+  pc : uint16;
+  i : uint16;
+  v : Registers.t;
+  delay_timer : Timer.t;
+  sound_timer : Timer.t;
+  display : Display.t;
+  keys : Keypad.t;
+}
+
+let font_address = 0x050
+
+let font =
+  [
+    0xF0;
+    0x90;
+    0x90;
+    0x90;
+    0xF0;
+    0x20;
+    0x60;
+    0x20;
+    0x20;
+    0x70;
+    0xF0;
+    0x10;
+    0xF0;
+    0x80;
+    0xF0;
+    0xF0;
+    0x10;
+    0xF0;
+    0x10;
+    0xF0;
+    0x90;
+    0x90;
+    0xF0;
+    0x10;
+    0x10;
+    0xF0;
+    0x80;
+    0xF0;
+    0x10;
+    0xF0;
+    0xF0;
+    0x80;
+    0xF0;
+    0x90;
+    0xF0;
+    0xF0;
+    0x10;
+    0x20;
+    0x40;
+    0x40;
+    0xF0;
+    0x90;
+    0xF0;
+    0x90;
+    0xF0;
+    0xF0;
+    0x90;
+    0xF0;
+    0x10;
+    0xF0;
+    0xF0;
+    0x90;
+    0xF0;
+    0x90;
+    0x90;
+    0xE0;
+    0x90;
+    0xE0;
+    0x90;
+    0xE0;
+    0xF0;
+    0x80;
+    0x80;
+    0x80;
+    0xF0;
+    0xE0;
+    0x90;
+    0x90;
+    0x90;
+    0xE0;
+    0xF0;
+    0x80;
+    0xF0;
+    0x80;
+    0xF0;
+    0xF0;
+    0x80;
+    0xF0;
+    0x80;
+    0x80;
+  ]
+
+let ram_with_font () =
+  List.fold_left
+    (fun (ram, addr) byte ->
+      (Ram.set (U16.of_int addr) (U8.of_int byte) ram, addr + 1))
+    (Ram.make (), font_address)
+    font
+  |> fst
+
+let make () =
+  {
+    ram = ram_with_font ();
+    stack = Stack.make ();
+    pc = U16.of_int 0x200;
+    i = U16.zero;
+    v = Registers.make ();
+    delay_timer = Timer.make U8.zero;
+    sound_timer = Timer.make U8.zero;
+    display = Display.make ();
+    keys = Keypad.empty;
+  }
