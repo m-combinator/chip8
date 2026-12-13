@@ -6,6 +6,11 @@ purely functional emulator core and a small [raylib](https://www.raylib.com/) fr
 It implements the full CHIP-8 instruction set (35 opcodes), the 64×32 display,
 the hex keypad, both timers and the buzzer, and runs the ROMs in [`roms/`](roms/).
 
+![Pong running in the emulator](docs/pong.gif)
+
+*Pong (`roms/pong.ch8`) running on the emulator core, with both paddles
+following the ball automatically.*
+
 The aim of this project is educational/experimental to help me learn OCaml better 
 and to see what a (mostly) purely functional emulator might look like. This was mostly 
 coded by hand with Claude only helping out on the graphics, sound, and unit tests. 
